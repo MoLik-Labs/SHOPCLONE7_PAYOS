@@ -5,14 +5,21 @@ if(!defined("IN_SITE")) {
 }
 $CMSNT = new DB();
 if(isset($_COOKIE["token"])) {
+    if (!is_string($_COOKIE["token"]) || $_COOKIE["token"] === "") {
+        unset($_SESSION["admin_login"]);
+        redirect(base_url("client/login"));
+    }
     $getUser = $CMSNT->get_row(" SELECT * FROM `users` WHERE `token` = '" . check_string($_COOKIE["token"]) . "' AND `admin` != 0 ");
     if(!$getUser) {
-        header("location: " . BASE_URL("client/login"));
-        exit;
+        unset($_SESSION["admin_login"]);
+        redirect(base_url("client/login"));
     }
     $_SESSION["admin_login"] = $getUser["token"];
 }
-if(!isset($_SESSION["admin_login"])) {
+if (isset($_SESSION["admin_login"], $_SESSION["login"]) && (!is_string($_SESSION["admin_login"]) || !is_string($_SESSION["login"]) || !hash_equals($_SESSION["admin_login"], $_SESSION["login"]))) {
+    unset($_SESSION["admin_login"]);
+}
+if(!isset($_SESSION["admin_login"]) || !is_string($_SESSION["admin_login"])) {
     redirect(base_url("client/login"));
 } else {
     /* Quoted like every other token lookup: the session is server-side, but one unescaped literal in

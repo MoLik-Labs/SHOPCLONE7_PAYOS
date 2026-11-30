@@ -168,7 +168,6 @@ foreach ($storeProducts as $storeProduct) {
 
 $storePayments = store_payment_methods($CMSNT);
 $storePrimaryRecharge = !empty($storePayments) ? $storePayments[0]["href"] : BASE_URL("client/contact");
-$storeHeroProducts = array_slice($storeVisible, 0, 5);
 
 $storeQuery = array("keyword" => $storeKeyword, "sort" => $storeSort);
 if ($storeSlug !== "") {
@@ -179,10 +178,6 @@ if ($storeSlug !== "") {
 
 $storeTitle = trim((string) $CMSNT->site("title"));
 $storeDesc = trim((string) $CMSNT->site("description"));
-$storeLead = $storeDesc !== ""
-    ? $storeDesc
-    : "Chọn sản phẩm, thanh toán và xem lại đơn hàng trong tài khoản của bạn.";
-
 $storeHeading = "Sản phẩm";
 $storeHeadingNote = "Toàn bộ sản phẩm đang bán.";
 if ($storeKeyword !== "") {
@@ -239,104 +234,11 @@ store_shell_open($storeShell);
 </div>
 <?php } ?>
 
-<section class="container hero" aria-labelledby="hero-title">
-  <div class="hero__text">
-    <p class="eyebrow">Sản phẩm đang bán</p>
-    <h1 class="hero__title" id="hero-title"><?php echo store_e($storeTitle !== "" ? $storeTitle : "Shop"); ?></h1>
-    <p class="hero__lead lead"><?php echo store_e($storeLead); ?></p>
-    <div class="hero__actions">
-      <a class="btn btn--primary btn--lg" href="#san-pham">Xem sản phẩm</a>
-      <a class="btn btn--lg" href="<?php echo store_e($storePrimaryRecharge); ?>">Nạp tiền</a>
-    </div>
-    <ul class="hero__facts">
-      <li class="hero__fact"><strong><?php echo format_cash($storeTotal); ?></strong><span>sản phẩm đang bán</span></li>
-      <li class="hero__fact"><strong><?php echo format_cash(count($storeCategories)); ?></strong><span>danh mục</span></li>
-      <?php if (!empty($storePayments)) { ?>
-      <li class="hero__fact"><strong><?php echo format_cash(count($storePayments)); ?></strong><span>phương thức nạp tiền</span></li>
-      <?php } ?>
-    </ul>
-  </div>
-
-  <aside class="hero__panel" aria-labelledby="hero-panel-title">
-    <div class="hero__panel-head">
-      <h2 id="hero-panel-title">Đang bán</h2>
-      <span class="pill"><?php echo format_cash(count($storeVisible)); ?> sản phẩm</span>
-    </div>
-    <?php if (!empty($storeHeroProducts)) { ?>
-    <ul class="hero__list">
-      <?php foreach ($storeHeroProducts as $storeHeroProduct) { ?>
-      <li>
-        <a class="hero__item" href="<?php echo store_e(BASE_URL("product/" . rawurlencode((string) $storeHeroProduct["slug"]))); ?>">
-          <span class="hero__item-name"><?php echo store_e($storeHeroProduct["name"]); ?></span>
-          <span class="hero__item-meta">
-            <?php
-            echo $storeHeroProduct["_stock"] > 0
-                ? "Còn " . format_cash($storeHeroProduct["_stock"])
-                : "Tạm hết hàng";
-            if ((int) $storeHeroProduct["sold"] > 0 && (string) $CMSNT->site("product_sold_display") === "1") {
-                echo ' · Đã bán ' . format_cash($storeHeroProduct["sold"]);
-            }
-            ?>
-          </span>
-          <span class="hero__item-price">
-            <?php
-            $storeHeroDiscount = orbit_percent($storeHeroProduct["discount"]);
-            $storeHeroPrice = orbit_unit_price($storeHeroProduct);
-            echo store_e(format_currency($storeHeroPrice));
-            ?>
-            <small><?php echo $storeHeroDiscount > 0 ? "đã giảm " . (int) $storeHeroDiscount . "%" : "giá hiện tại"; ?></small>
-          </span>
-        </a>
-      </li>
-      <?php } ?>
-    </ul>
-    <?php } else { ?>
-    <div class="card__body">
-      <p class="muted small m0">Chưa có sản phẩm nào đang bán. Vui lòng quay lại sau hoặc liên hệ shop.</p>
-    </div>
-    <?php } ?>
-    <div class="hero__panel-foot">
-      <span>Giá cập nhật từ danh mục sản phẩm</span>
-      <a href="#san-pham">Tất cả →</a>
-    </div>
-  </aside>
-</section>
-
-<?php if (!empty($storeCategories)) { ?>
-<section class="section band" id="danh-muc" aria-labelledby="danh-muc-title">
-  <div class="container">
-    <div class="section-head">
-      <div>
-        <h2 id="danh-muc-title">Danh mục</h2>
-        <p class="muted">Chọn nhóm sản phẩm bạn cần.</p>
-      </div>
-    </div>
-    <div class="grid grid--categories">
-      <?php foreach ($storeCategories as $storeCategoryRow) {
-          $storeIcon = $storeIconOf($storeCategoryRow);
-          $storeCount = isset($storeCategoryCounts[(int) $storeCategoryRow["id"]])
-              ? (int) $storeCategoryCounts[(int) $storeCategoryRow["id"]] : 0;
-          ?>
-      <a class="category-card" href="<?php echo store_e(BASE_URL("category/" . rawurlencode((string) $storeCategoryRow["slug"]))); ?>">
-        <?php if ($storeIcon !== "") { ?>
-        <img class="category-card__icon" src="<?php echo store_e(BASE_URL($storeIcon)); ?>" alt="" width="36" height="36" loading="lazy" decoding="async">
-        <?php } else { ?>
-        <span class="category-card__mark" aria-hidden="true"><?php echo store_e(store_first_char($storeCategoryRow["name"])); ?></span>
-        <?php } ?>
-        <span class="category-card__name"><?php echo store_e($storeCategoryRow["name"]); ?></span>
-        <span class="category-card__meta"><?php echo format_cash($storeCount); ?> sản phẩm</span>
-      </a>
-      <?php } ?>
-    </div>
-  </div>
-</section>
-<?php } ?>
-
 <section class="section" id="san-pham" aria-labelledby="san-pham-title">
   <div class="container">
     <div class="section-head">
       <div>
-        <h2 id="san-pham-title"><?php echo store_e($storeHeading); ?></h2>
+        <h1 id="san-pham-title"><?php echo store_e($storeHeading); ?></h1>
         <p class="muted"><?php echo store_e($storeHeadingNote); ?></p>
       </div>
       <?php if ($storeKeyword !== "" || $storeCategory) { ?>
@@ -455,6 +357,36 @@ store_shell_open($storeShell);
     ?>
   </div>
 </section>
+
+<?php if (!empty($storeCategories)) { ?>
+<section class="section band" id="danh-muc" aria-labelledby="danh-muc-title">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <h2 id="danh-muc-title">Danh mục</h2>
+        <p class="muted">Chọn nhóm sản phẩm bạn cần.</p>
+      </div>
+    </div>
+    <div class="grid grid--categories">
+      <?php foreach ($storeCategories as $storeCategoryRow) {
+          $storeIcon = $storeIconOf($storeCategoryRow);
+          $storeCount = isset($storeCategoryCounts[(int) $storeCategoryRow["id"]])
+              ? (int) $storeCategoryCounts[(int) $storeCategoryRow["id"]] : 0;
+          ?>
+      <a class="category-card" href="<?php echo store_e(BASE_URL("category/" . rawurlencode((string) $storeCategoryRow["slug"]))); ?>">
+        <?php if ($storeIcon !== "") { ?>
+        <img class="category-card__icon" src="<?php echo store_e(BASE_URL($storeIcon)); ?>" alt="" width="36" height="36" loading="lazy" decoding="async">
+        <?php } else { ?>
+        <span class="category-card__mark" aria-hidden="true"><?php echo store_e(store_first_char($storeCategoryRow["name"])); ?></span>
+        <?php } ?>
+        <span class="category-card__name"><?php echo store_e($storeCategoryRow["name"]); ?></span>
+        <span class="category-card__meta"><?php echo format_cash($storeCount); ?> sản phẩm</span>
+      </a>
+      <?php } ?>
+    </div>
+  </div>
+</section>
+<?php } ?>
 
 <section class="section band" id="cach-mua" aria-labelledby="cach-mua-title">
   <div class="container">

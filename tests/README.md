@@ -53,6 +53,16 @@ PHP warning or a missing asset, and parses the inline PayPal button script it re
 `tools/dev/paypal-js.php` with `node --check`. A suite that cannot run (database or sub-process missing) is reported
 as **NOT RUN**, never as passed.
 
+## Storefront and administrator boundaries
+
+`node tests/js/storefront_admin_access_test.mjs` runs the actual front controller, administrator
+session guard and one admin AJAX entrypoint in isolated PHP-WASM processes with a synthetic DB. It
+covers guest/customer/banned/demoted/admin access, mismatched sessions, maintenance revalidation and
+admin POST CSRF decisions. The new-view fixture deliberately has no guard to test central dispatch.
+It does not prove Apache rewrite behavior, actual HTTP headers, MySQL, login/session cookie behavior
+in a browser, permissions for every admin action, or a production deployment. `auth_guard_test.php`
+adds source-level checks for account-switch cleanup and the login rewrite.
+
 ## API credential and endpoint fixtures
 
 `node tools/dev/phpcl.mjs tests/api_credentials_test.php` checks header precedence and compatibility

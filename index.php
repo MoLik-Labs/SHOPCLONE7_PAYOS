@@ -14,16 +14,10 @@ $orbitCookieBase = array(
     "httponly" => true,
     "samesite" => "Lax",
 );
-if($CMSNT->site("status") != 1 && !isset($_SESSION["admin_login"])) {
-    /* Limit queries run before the maintenance screen, so keep it to one indexed lookup. */
-    $maintenanceToken = isset($_COOKIE["token"]) && preg_match('/^[A-Za-z0-9]{16,64}$/', $_COOKIE["token"]) ? $_COOKIE["token"] : "";
-    /* The regex above admits only [A-Za-z0-9], so the value cannot break out of the quotes. */
-    if($maintenanceToken !== "" && ($getUser = $CMSNT->get_row(" SELECT * FROM `users` WHERE `token` = '" . addslashes($maintenanceToken) . "' AND `admin` != 0 "))) {
-        $_SESSION["admin_login"] = $getUser["token"];
-    } else {
-        require_once __DIR__ . "/views/common/maintenance.php";
-        exit;
-    }
+require_once __DIR__ . "/libs/maintenance_access.php";
+if($CMSNT->site("status") != 1 && !orbit_maintenance_admin($CMSNT)) {
+    require_once __DIR__ . "/views/common/maintenance.php";
+    exit;
 }
 if(isset($_GET["utm_source"])) {
     $utm_source = substr(preg_replace("/[^A-Za-z0-9._-]/", "", (string) $_GET["utm_source"]), 0, 64);
@@ -41,7 +35,7 @@ if(isset($_GET["aff"])) {
     }
 }
 $module = !empty($_GET["module"]) ? check_path($_GET["module"]) : "client";
-$home = $module == "client" ? $CMSNT->site("home_page") : "home";
+$home = "home";
 $action = !empty($_GET["action"]) ? check_path($_GET["action"]) : $home;
 if($action == "footer" || $action == "header" || $action == "sidebar" || $action == "nav" || $action == "widget-tools") {
     require_once __DIR__ . "/views/common/404.php";
@@ -49,6 +43,13 @@ if($action == "footer" || $action == "header" || $action == "sidebar" || $action
 }
 $path = "views/" . $module . "/" . $action . ".php";
 if(file_exists($path)) {
+    if ($module === "admin") {
+        // Legacy URLs remain usable, but public authentication never renders admin chrome.
+        if ($action === "login" || $action === "forgot-password") {
+            redirect(BASE_URL("client/" . $action));
+        }
+        require_once __DIR__ . "/models/is_admin.php";
+    }
     /* Every admin view that saves something reads $_POST before it prints a line (settings.php,
        product-edit.php, coupons.php …). Guarding here covers all of them at once, so a new admin form
        cannot be added without the check — the alternative was 49 copies of the same two lines, and it
