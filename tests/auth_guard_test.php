@@ -67,6 +67,18 @@ check_auth('OTP and 2FA redirects do not expose tokens to a hostile Host',
     && strpos($auth, '"url" => "/?action=verify_2fa&token="') !== false);
 
 /* ---- sessions -------------------------------------------------------------- */
+$cookieStart = strpos($helper, 'function set_auth_cookie(');
+$cookieEnd = strpos($helper, 'function orbit_logout()', $cookieStart);
+$cookieHelper = substr($helper, $cookieStart, $cookieEnd - $cookieStart);
+check_auth('sign-in drops any previous administrative identity before regenerating the session',
+    strpos($cookieHelper, 'unset($_SESSION["admin_login"])') !== false
+    && strpos($cookieHelper, 'unset($_SESSION["admin_login"])') < strpos($cookieHelper, 'session_regenerate_id(true)'));
+$loginView = (string) file_get_contents($root . '/views/client/login.php');
+check_auth('public login does not prefill demo administrator credentials',
+    strpos($loginView, '? "admin" : ""') === false);
+$rewrite = (string) file_get_contents($root . '/.htaccess');
+check_auth('the login alias explicitly routes to the login page',
+    strpos($rewrite, 'RewriteRule ^login/?$ index.php?module=client&action=login [L]') !== false);
 check_auth('logout is centralised in one helper',
     strpos($helper, 'function orbit_logout()') !== false);
 $logoutStart = strpos($helper, 'function orbit_logout()');

@@ -323,9 +323,10 @@ $mainHtml = "";
 if (preg_match('~<main\b[^>]*>(.*)</main>~s', $html, $mainMatch)) {
     $mainHtml = $mainMatch[1];
 }
-check("the hero carries one filled primary action", substr_count($mainHtml, "btn btn--primary btn--lg") === 1);
-check("the second hero action is an outline, not a second primary", strpos($mainHtml, 'class="btn btn--lg"') !== false
-    && substr_count($mainHtml, "btn btn--primary") === 1);
+check("the product catalogue comes before the category directory", strpos($mainHtml, 'id="san-pham"') !== false
+    && strpos($mainHtml, 'id="san-pham"') < strpos($mainHtml, 'id="danh-muc"'));
+check("the catalogue is the primary page heading", strpos($mainHtml, '<h1 id="san-pham-title">') !== false
+    && strpos($mainHtml, 'hero__panel') === false);
 check("no PHP warning or notice reached the page", empty($errors), implode(" | ", $errors));
 check("the render emitted no stray PHP tags", strpos($html, "<?php") === false);
 
@@ -337,18 +338,13 @@ check("both the megamenu and the mobile menu render the grouped tree",
     substr_count($nav, 'foreach ($navParents as $category)') === 2);
 check("the flat footer menu still lists the categories", strpos($nav, "parent_id` != 0") !== false);
 
-/* Regression: malformed legacy discount rows must agree in the hero and in the catalogue. */
+/* Malformed legacy discount rows must still render a non-negative catalogue price. */
 $CMSNT->products[0]["discount"] = 150;
 ob_start();
 include __DIR__ . "/../views/client/home.php";
 $discountHtml = ob_get_clean();
-$heroHtml = '';
-if (preg_match('~<aside class="hero__panel".*?</aside>~s', $discountHtml, $heroMatch)) {
-    $heroHtml = $heroMatch[0];
-}
-check("hero clamps an over-100 percent discount", strpos($heroHtml, '-60.000') === false
-    && strpos($heroHtml, 'đã giảm 150%') === false && strpos($heroHtml, 'đã giảm 100%') !== false
-    && preg_match('~Netflix 1 tháng.*?hero__item-price">\s*0đ\s*<small>đã giảm 100%</small>~s', $heroHtml) === 1);
+check("catalogue clamps an over-100 percent discount", strpos($discountHtml, '-60.000') === false
+    && strpos($discountHtml, '-150%') === false && strpos($discountHtml, '-100%') !== false);
 
 /* Request arrays must not trigger warnings or select an arbitrary page/category. */
 $_GET = array("page" => array("2"), "category" => array("1"), "keyword" => array("x"),
@@ -406,15 +402,14 @@ check("home sort submits to index with an explicit route", strpos($html, 'action
     && strpos($html, 'name="action" value="home"') !== false);
 check("both search forms submit an explicit home route", substr_count($html, 'name="action" value="home"') >= 3);
 
-/* The tools route is owner-controlled; navigation must reflect the switch on all shell pages. */
+/* The optional tools remain reachable without displacing shopping in the main navigation. */
 $CMSNT->values["status_menu_tools"] = "1";
-$_GET = array("action" => "tool-2fa");
 $toolsNav = store_nav_default($CMSNT, array());
-$toolsItems = array_values(array_filter($toolsNav, function ($item) { return $item["href"] === BASE_URL("client/tools"); }));
-check("enabled tools are discoverable and current on a tool page", count($toolsItems) === 1 && $toolsItems[0]["current"] === true);
+$toolsFooter = store_footer_default($CMSNT);
+check("enabled tools are secondary, not primary navigation", count(array_filter($toolsNav, function ($item) { return $item["href"] === BASE_URL("client/tools"); })) === 0
+    && strpos(json_encode($toolsFooter, JSON_UNESCAPED_SLASHES), "client/tools") !== false);
 $CMSNT->values["status_menu_tools"] = "0";
-$toolsNav = store_nav_default($CMSNT, array());
-check("disabled tools are absent from navigation", count(array_filter($toolsNav, function ($item) { return $item["href"] === BASE_URL("client/tools"); })) === 0);
+check("disabled tools are absent from the footer", strpos(json_encode(store_footer_default($CMSNT), JSON_UNESCAPED_SLASHES), "client/tools") === false);
 
 echo "\nstorefront_test: " . $pass . " passed, " . $fail . " failed\n";
 exit($fail > 0 ? 1 : 0);

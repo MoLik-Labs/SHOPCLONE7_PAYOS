@@ -7,9 +7,10 @@ require_once __DIR__ . "/../../libs/lang.php";
 require_once __DIR__ . "/../../libs/helper.php";
 require_once __DIR__ . "/../../libs/sendEmail.php";
 $CMSNT = new DB();
+require_once __DIR__ . "/../../libs/maintenance_access.php";
 $Mobile_Detect = new Mobile_Detect();
 if(isset($_POST["action"])) {
-    if($CMSNT->site("status") != 1 && !isset($_SESSION["admin_login"])) {
+    if($CMSNT->site("status") != 1 && !orbit_maintenance_admin($CMSNT)) {
         exit(json_encode(["status" => "error", "msg" => __("The system is under maintenance, please come back later!")]));
     }
     /* Login, registration, the e-mail OTP and both password-reset links run before — or instead of —

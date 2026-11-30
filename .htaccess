@@ -58,7 +58,7 @@ RewriteRule ^admin/([A-Za-z0-9-]+) index.php?module=admin&action=$1 [L]
 RewriteRule ^admin index.php?module=admin&action= [L]
 #Xử lý Route CLIENT
 RewriteRule ^recharge-manual/([A-Za-z0-9-]+) index.php?module=client&action=recharge-manual&slug=$1 [L]
-RewriteRule ^login index.php?module=client&action= [L]
+RewriteRule ^login/?$ index.php?module=client&action=login [L]
 RewriteRule ^Dashbroad index.php?module=client&action= [L]
 RewriteRule ^tool/random-face index.php?module=client&action=tool-random-face [L]
 RewriteRule ^tool/icon-facebook index.php?module=client&action=tool-icon-facebook [L]

@@ -47,7 +47,7 @@ store_shell_open($storeShell);
       <div class="field">
         <label class="field__label" for="page-login-username">Tên đăng nhập</label>
         <input class="input" id="page-login-username" name="username" type="text" autocomplete="username"
-          required value="<?php echo $CMSNT->site("status_demo") == 1 ? "admin" : ""; ?>">
+          required>
         <p class="field__error" data-error-for="username" hidden></p>
       </div>
 
@@ -57,7 +57,7 @@ store_shell_open($storeShell);
           <a class="field__hint" href="<?php echo BASE_URL("client/forgot-password"); ?>">Quên mật khẩu?</a>
         </div>
         <input class="input" id="page-login-password" name="password" type="password" autocomplete="current-password"
-          required value="<?php echo $CMSNT->site("status_demo") == 1 ? "admin" : ""; ?>">
+          required>
         <p class="field__error" data-error-for="password" hidden></p>
       </div>
 

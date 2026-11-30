@@ -1845,6 +1845,8 @@ function random($string, $int)
 }
 function set_auth_cookie($token, $expires)
 {
+    // A new login must never inherit a previous account's administrative session.
+    unset($_SESSION["admin_login"]);
     if (session_status() === PHP_SESSION_ACTIVE) {
         session_regenerate_id(true);
     }
